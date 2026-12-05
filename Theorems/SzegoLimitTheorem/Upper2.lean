@@ -196,6 +196,94 @@ lemma upper_bdd (w : ℝ → ℝ) (hw : IntervalIntegrable w volume 0 (2 * Real.
     _ = G + δ := by
         rw [hκ]; field_simp; ring
 
+theorem upper_bound (w : ℝ → ℝ) (hw : IntervalIntegrable w volume 0 (2 * Real.pi))
+    (hpos : ∀ᵐ θ, θ ∈ Set.Icc 0 (2 * Real.pi) → 0 < w θ)
+    (hlog : IntervalIntegrable (fun θ => Real.log (w θ)) volume 0 (2 * Real.pi))
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (n : ℕ) (x : Fin (n + 1) → ℂ), x (Fin.last n) = 1 ∧
+      1 / (2 * Real.pi) * ∫ θ in (0 : ℝ)..(2 * Real.pi), w θ * Complex.normSq (trig x θ) ≤
+        B.geomMean w + δ := by
+  have hle : (0 : ℝ) ≤ 2 * Real.pi := by positivity
+  have hpi : (0 : ℝ) < 2 * Real.pi := by positivity
+  set u : ℝ → ℝ := fun θ => Real.log (w θ) with hu
+  -- truncations
+  set ε : ℕ → ℝ := fun k => 1 / ((k : ℝ) + 1) with hε
+  have hε0 : ∀ k, 0 < ε k := fun k => by simp only [hε]; positivity
+  have hε1 : ∀ k, ε k ≤ 1 := fun k => by
+    simp only [hε]; rw [div_le_one (by positivity)]; linarith [(Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
+  set wt : ℕ → ℝ → ℝ := fun k θ => max (w θ) (ε k) with hwt
+  have hwti : ∀ k, IntervalIntegrable (wt k) volume 0 (2 * Real.pi) :=
+    fun k => ⟨hw.1.sup (intervalIntegrable_const (c := ε k)).1, hw.2.sup (intervalIntegrable_const (c := ε k)).2⟩
+  have hlogbd : ∀ k θ, 0 < w θ → |Real.log (wt k θ)| ≤ |u θ| := by
+    intro k θ hθ
+    simp only [hwt, hu]
+    rcases le_total (ε k) (w θ) with h1 | h1
+    · rw [max_eq_left h1]
+    · rw [max_eq_right h1]
+      have h2 : Real.log (w θ) ≤ Real.log (ε k) := Real.log_le_log hθ h1
+      have h3 : Real.log (ε k) ≤ 0 := Real.log_nonpos (hε0 k).le (hε1 k)
+      rw [abs_of_nonpos h3, abs_of_nonpos (h2.trans h3)]
+      linarith
+  have hwtlog : ∀ k, IntervalIntegrable (fun θ => Real.log (wt k θ)) volume 0 (2 * Real.pi) := by
+    intro k
+    have hmeas : AEStronglyMeasurable (fun θ => Real.log (wt k θ))
+        (volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
+      have : AEMeasurable (wt k) (volume.restrict (Set.Ioc 0 (2 * Real.pi))) :=
+        (hwti k).1.aestronglyMeasurable.aemeasurable
+      exact (Real.measurable_log.comp_aemeasurable this).aestronglyMeasurable
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hle]
+    refine Integrable.mono' hlog.1.norm hmeas ?_
+    rw [ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [hpos] with θ h hm
+    exact hlogbd k θ (h ⟨hm.1.le, hm.2⟩)
+  set μ : Measure ℝ := volume.restrict (Set.Ioc 0 (2 * Real.pi)) with hμ
+  have hwμ : ∀ᵐ θ ∂μ, 0 < w θ := by
+    rw [hμ, ae_restrict_iff' measurableSet_Ioc]
+    filter_upwards [hpos] with θ h hm using h ⟨hm.1.le, hm.2⟩
+  have hDCT : Tendsto (fun k => ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.log (wt k θ)) atTop
+      (𝓝 (∫ θ in (0 : ℝ)..(2 * Real.pi), u θ)) := by
+    have := tendsto_integral_of_dominated_convergence (μ := μ)
+      (F := fun k θ => Real.log (wt k θ)) (f := u) (fun θ => |u θ|)
+      (fun k => (hwtlog k).1.aestronglyMeasurable) hlog.1.abs
+      (fun k => by
+        filter_upwards [hwμ] with θ hθ
+        rw [Real.norm_eq_abs]; exact hlogbd k θ hθ)
+      (by
+        filter_upwards [hwμ] with θ hθ
+        have hev : ∀ᶠ k in atTop, ε k < w θ :=
+          (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).eventually (gt_mem_nhds hθ)
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [hev] with k hk
+        simp only [hwt, hu]; rw [max_eq_left hk.le])
+    simp only [hμ, intervalIntegral.integral_of_le hle] at this ⊢
+    exact this
+  set G : ℝ := B.geomMean w with hG
+  have hGt : Tendsto (fun k => B.geomMean (wt k)) atTop (𝓝 G) := by
+    have := (Real.continuous_exp.tendsto _).comp (hDCT.const_mul (1 / (2 * Real.pi)))
+    exact this
+  obtain ⟨k, hk⟩ := (hGt.eventually (gt_mem_nhds (by linarith : G < G + δ / 2))).exists
+  obtain ⟨n, x, hx, hle'⟩ := upper_bdd (wt k) (hwti k) (hwtlog k) (hε0 k)
+    (by
+      filter_upwards with θ hθ
+      exact le_max_right _ _) (half_pos hδ)
+  refine ⟨n, x, hx, ?_⟩
+  have hwtge : ∀ θ, w θ ≤ wt k θ := fun θ => le_max_left _ _
+  have hint1 : IntervalIntegrable (fun θ => w θ * Complex.normSq (trig x θ)) volume 0
+      (2 * Real.pi) :=
+    hw.mul_continuousOn (Complex.continuous_normSq.comp (trig_continuous x)).continuousOn
+  have hint2 : IntervalIntegrable (fun θ => wt k θ * Complex.normSq (trig x θ)) volume 0
+      (2 * Real.pi) :=
+    (hwti k).mul_continuousOn (Complex.continuous_normSq.comp (trig_continuous x)).continuousOn
+  have hm : ∫ θ in (0 : ℝ)..(2 * Real.pi), w θ * Complex.normSq (trig x θ) ≤
+      ∫ θ in (0 : ℝ)..(2 * Real.pi), wt k θ * Complex.normSq (trig x θ) :=
+    intervalIntegral.integral_mono_on hle hint1 hint2
+      (fun θ _ => mul_le_mul_of_nonneg_right (hwtge θ) (Complex.normSq_nonneg _))
+  calc 1 / (2 * Real.pi) * ∫ θ in (0 : ℝ)..(2 * Real.pi), w θ * Complex.normSq (trig x θ)
+      ≤ 1 / (2 * Real.pi) * ∫ θ in (0 : ℝ)..(2 * Real.pi), wt k θ * Complex.normSq (trig x θ) := by
+        gcongr
+    _ ≤ B.geomMean (wt k) + δ / 2 := hle'
+    _ ≤ G + δ := by linarith
+
 end
 
 end TuriMath.SzegoLimitTheorem.Upper2

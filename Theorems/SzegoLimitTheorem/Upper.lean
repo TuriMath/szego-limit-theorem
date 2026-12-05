@@ -350,15 +350,6 @@ lemma mean_zero (R : ℂ[X]) (hR0 : R.coeff 0 = 0) :
   simp
 
 
-theorem upper_bound (w : ℝ → ℝ) (hw : IntervalIntegrable w volume 0 (2 * Real.pi))
-    (hpos : ∀ᵐ θ, θ ∈ Set.Icc 0 (2 * Real.pi) → 0 < w θ)
-    (hlog : IntervalIntegrable (fun θ => Real.log (w θ)) volume 0 (2 * Real.pi))
-    {δ : ℝ} (hδ : 0 < δ) :
-    ∃ (n : ℕ) (x : Fin (n + 1) → ℂ), x (Fin.last n) = 1 ∧
-      1 / (2 * Real.pi) * ∫ θ in (0 : ℝ)..(2 * Real.pi), w θ * Complex.normSq (trig x θ) ≤
-        B.geomMean w + δ := by
-  sorry
-
 end
 
 end TuriMath.SzegoLimitTheorem.Upper

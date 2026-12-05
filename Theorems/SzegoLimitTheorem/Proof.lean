@@ -1,4 +1,4 @@
-import Theorems.SzegoLimitTheorem.Upper
+import Theorems.SzegoLimitTheorem.Upper2
 import Theorems.SzegoLimitTheorem.Schur
 
 open MeasureTheory Complex Filter Topology
@@ -7,7 +7,7 @@ open scoped Matrix ComplexOrder
 namespace TuriMath.SzegoLimitTheorem.Proof
 
 open TuriMath.SzegoLimitTheorem.Equiv TuriMath.SzegoLimitTheorem.Lower
-  TuriMath.SzegoLimitTheorem.Upper TuriMath.SzegoLimitTheorem.Schur
+  TuriMath.SzegoLimitTheorem.Upper2 TuriMath.SzegoLimitTheorem.Schur
 
 /-- The quadratic form `(1/2π) ∫ w |trig x|²`. -/
 noncomputable def Fq (w : ℝ → ℝ) {n : ℕ} (x : Fin n → ℂ) : ℝ :=
@@ -105,7 +105,7 @@ lemma D_prod (n : ℕ) : D w n = ∏ k ∈ Finset.range n, S w k := by
 
 end main
 
-theorem main : A.Statement := by
+theorem main_aux : A.Statement := by
   intro w hwA hposA hlogA
   have hw := (hyp1 w).1 hwA
   have hpos := (hyp2 w).1 hposA
@@ -141,3 +141,11 @@ theorem main : A.Statement := by
     exact (Complex.continuous_ofReal.tendsto _).comp hT
 
 end TuriMath.SzegoLimitTheorem.Proof
+
+namespace TuriMath.SzegoLimitTheorem
+
+/-- **First Szegő theorem**: the statement `A.Statement` is true. -/
+theorem main : TuriMath.SzegoLimitTheorem.A.Statement :=
+  TuriMath.SzegoLimitTheorem.Proof.main_aux
+
+end TuriMath.SzegoLimitTheorem
