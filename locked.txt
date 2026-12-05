@@ -1,1 +1,4 @@
 # sha256  path. Statements locked after their A<->B PR merged. Lines are only ever added (scripts/gate.py, check 6).
+48580121a4769b9d2ce5d6fb69efa4a6926811ba72730cd3a207f11c3cb2fd29  Theorems/SzegoLimitTheorem/A.lean
+b011036fac7ed21c9c81c25dfd1619bac4c8c35c7fd375b24b666caa391b8d52  Theorems/SzegoLimitTheorem/B.lean
+55ae152045dbfce0678146fcf3f2d8fe5e434c2292fb5f8476d672a4b066202c  Theorems/SzegoLimitTheorem/Equiv.lean
