@@ -1,0 +1,14 @@
+{
+  "slug": "SzegoLimitTheorem",
+  "issue": "TuriMath/szego-limit-theorem#1",
+  "tier": 3,
+  "source": "Szegő, Math. Ann. 76 (1915) 490-503; Wikipedia 'Szegő limit theorems', first Szegő theorem",
+  "statement_provenance": "blind-double",
+  "verdict": "proved",
+  "attempts": {"formalize_rounds": 1, "equiv": 1, "prove": 1},
+  "mathlib_lemmas": ["Matrix.PosDef.det_pos", "Matrix.adjugate_fin_succ_eq_det_submatrix", "Polynomial.one_le_mahlerMeasure_of_one_le_norm_leadingCoeff", "Polynomial.logMahlerMeasure_eq_log_MahlerMeasure", "Polynomial.intervalIntegrable_mahlerMeasure", "span_fourier_closure_eq_top", "MeasureTheory.Integrable.exists_boundedContinuous_integral_sub_le", "AddCircle.integral_liftIoc_eq_intervalIntegral", "MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm", "MeasureTheory.TendstoInMeasure.exists_seq_tendsto_ae", "MeasureTheory.tendsto_integral_of_dominated_convergence", "Filter.Tendsto.cesaro", "NormedSpace.expSeries_div_hasSum_exp"],
+  "calibration": false,
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "notes": "Proof route: D_{n+1}/D_n = min over monic p of degree n of (1/2pi) int w|p|^2 (Schur complement via the adjugate; Schur.lean). Lower bound by Mahler measure (Jensen) plus tangent-line Jensen inequality (Lower.lean). Upper bound: truncate w to max(w, eps); approximate log w in L1 by continuous (Mathlib density on AddCircle), then by trig polynomials (Stone-Weierstrass via span_fourier_closure_eq_top), exponentiate the analytic part by a truncated exp series, finish by dominated convergence along an a.e.-convergent subsequence (Upper.lean, Upper2.lean). Ratios are monotone and converge to G; Cesaro gives the n-th root. Equiv.lean proves det T_n is a positive real (PosDef), which the proof reuses. No Hardy-space theory needed."
+}
